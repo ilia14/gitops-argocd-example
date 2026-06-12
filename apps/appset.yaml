@@ -1,0 +1,59 @@
+# ApplicationSet: generates one ArgoCD Application per app `config.json` found
+# under env-config/staging/**. Adding a service is just adding a folder with a
+# config.json + values.yaml — no new ArgoCD wiring needed.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: staging-appset
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: "https://github.com/ilia14/gitops-argocd-example.git"
+        revision: HEAD
+        files:
+          - path: "apps/env-config/staging/**/config.json"
+  template:
+    metadata:
+      # e.g. payments-staging
+      name: '{{.name}}-staging'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{.priority}}'
+      labels:
+        component: '{{.name}}'
+        environment: staging
+        type: '{{.type}}'
+    spec:
+      project: default
+
+      sources:
+        # 1. The Helm chart, pulled from an OCI registry at a pinned version.
+        - repoURL: '{{.repoUrl}}'
+          chart: '{{.chart}}'
+          targetRevision: '{{.chartVersion}}'
+          helm:
+            parameters:
+              - name: 'fullnameOverride'
+                value: '{{.name}}'
+            valueFiles:
+              # Shared defaults, then per-environment overrides on top.
+              - $values/apps/env-config/base/{{.name}}/values.yaml
+              - $values/{{.path.path}}/values.yaml
+        # 2. This same git repo, referenced as `values` so the valueFiles above
+        #    can resolve via the $values prefix.
+        - repoURL: "https://github.com/ilia14/gitops-argocd-example.git"
+          targetRevision: HEAD
+          ref: values
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.namespace}}'
+
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+        automated:
+          prune: true      # remove resources deleted from git
+          selfHeal: true   # revert manual drift back to git

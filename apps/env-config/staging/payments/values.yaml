@@ -1,0 +1,19 @@
+# Per-environment (staging) overrides for `payments`.
+# Only the deltas from base/payments/values.yaml live here.
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+ingress:
+  hosts:
+    - host: payments.staging.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+env:
+  - name: LOG_LEVEL
+    value: debug

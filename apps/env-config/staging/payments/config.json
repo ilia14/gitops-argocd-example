@@ -1,0 +1,9 @@
+{
+  "name": "payments",
+  "namespace": "applications",
+  "repoUrl": "ghcr.io/acme",
+  "chart": "charts/payments",
+  "chartVersion": "1.4.2",
+  "priority": "1",
+  "type": "application"
+}

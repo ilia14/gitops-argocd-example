@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+  annotations:
+    # Negative wave: install CRDs / Prometheus operator before everything that
+    # depends on them (Loki, Tempo, ServiceMonitors, ...).
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    component: kube-prometheus-stack
+spec:
+  project: default
+  sources:
+    # 1. Chart + shared defaults from the central charts repo.
+    - repoURL: https://github.com/acme-platform/helm-charts.git
+      targetRevision: main
+      path: external/kube-prometheus-stack
+      helm:
+        valueFiles:
+          - $values/monitoring/values/kube-prometheus-overrides.yaml
+        ignoreMissingValueFiles: false
+    # 2. This repo as the `values` source for the override file above.
+    - repoURL: "https://github.com/ilia14/gitops-argocd-example.git"
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

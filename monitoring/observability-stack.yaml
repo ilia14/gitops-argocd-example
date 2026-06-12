@@ -1,0 +1,26 @@
+# Parent "app of apps": points ArgoCD at the monitoring/ folder. ArgoCD renders
+# the kustomization there, which produces one child Application per component
+# (kube-prometheus-stack, loki, ...). Sync this one and the children appear.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: observability-stack-staging
+  namespace: argocd
+  labels:
+    environment: staging
+    type: observability
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/ilia14/gitops-argocd-example.git"
+    targetRevision: main
+    path: monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,15 @@
+# Per-environment deltas on top of helm-charts/external/kube-prometheus-stack.
+# Everything not set here uses the shared default from the central charts repo.
+kube-prometheus-stack:
+  grafana:
+    enabled: true
+    # Hostname is the kind of thing that legitimately differs per environment.
+    ingress:
+      enabled: true
+      hosts:
+        - grafana.staging.example.com
+  prometheus:
+    prometheusSpec:
+      retention: 15d
+      # Staging: single replica, no long-term remote write.
+      replicas: 1

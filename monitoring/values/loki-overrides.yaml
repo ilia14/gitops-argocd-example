@@ -1,0 +1,13 @@
+# Per-environment deltas on top of helm-charts/external/loki defaults.
+# Only the things that genuinely differ per environment: the object-storage
+# bucket and the IAM role the service account assumes (IRSA).
+loki:
+  loki:
+    storage:
+      bucketNames:
+        chunks: acme-staging-observability
+        ruler:  acme-staging-observability
+        admin:  acme-staging-observability
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/eks-loki-role

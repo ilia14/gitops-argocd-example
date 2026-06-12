@@ -1,0 +1,28 @@
+# Shared defaults for the `payments` app, applied in every environment.
+# Per-environment files (e.g. staging/payments/values.yaml) override these.
+replicaCount: 2
+
+image:
+  repository: ghcr.io/acme/payments
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+
+# Default to a conservative pod disruption budget so rollouts/node drains keep
+# at least one replica serving.
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

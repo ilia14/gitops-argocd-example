@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "rebaseWhen": "conflicted",
+  "automergeStrategy": "squash",
+  "customManagers": [
+    {
+      "description": "Bump chartVersion in each app's config.json from the OCI registry",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "**/apps/env-config/**/config.json"
+      ],
+      "matchStrings": [
+        "\"chart\":\\s*\"(?<depName>[^\"]+)\",\\s*\"chartVersion\":\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "registryUrlTemplate": "https://ghcr.io"
+    }
+  ],
+  "packageRules": []
+}

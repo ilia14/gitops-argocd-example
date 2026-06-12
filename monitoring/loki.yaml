@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loki
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    component: loki
+spec:
+  project: default
+  sources:
+    # Chart + shared defaults from the central charts repo; only a small
+    # per-environment override file is layered on top.
+    - repoURL: https://github.com/acme-platform/helm-charts.git
+      targetRevision: main
+      path: external/loki
+      helm:
+        valueFiles:
+          - $values/monitoring/values/loki-overrides.yaml
+        ignoreMissingValueFiles: false
+    - repoURL: "https://github.com/ilia14/gitops-argocd-example.git"
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
